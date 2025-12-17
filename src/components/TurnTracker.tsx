@@ -1,7 +1,30 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RotateCcw, Minus, Plus, SkipForward } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const useHoldToRepeat = (callback: () => void, initialDelay = 400, repeatInterval = 100) => {
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const start = () => {
+    callback();
+    timeoutRef.current = setTimeout(() => {
+      intervalRef.current = setInterval(callback, repeatInterval);
+    }, initialDelay);
+  };
+
+  const stop = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
+
+  useEffect(() => {
+    return () => stop();
+  }, []);
+
+  return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop };
+};
 
 interface SubPhase {
   name: string;
@@ -139,6 +162,11 @@ const TurnTracker = () => {
   const currentStepName = phase.subPhases ? phase.subPhases[currentSubPhase].name : phase.shortName;
   const currentDescription = phase.subPhases ? phase.subPhases[currentSubPhase].description : phase.description;
 
+  const p1MinusHold = useHoldToRepeat(() => setPlayer1Life(prev => prev - 1));
+  const p1PlusHold = useHoldToRepeat(() => setPlayer1Life(prev => prev + 1));
+  const p2MinusHold = useHoldToRepeat(() => setPlayer2Life(prev => prev - 1));
+  const p2PlusHold = useHoldToRepeat(() => setPlayer2Life(prev => prev + 1));
+
   return (
     <div className="h-[100dvh] bg-background p-2 flex flex-col overflow-hidden">
       {/* Life Counter Header */}
@@ -149,8 +177,8 @@ const TurnTracker = () => {
           activePlayer === 1 ? "border-blue-500 bg-blue-500/10" : "border-border bg-card/50"
         )}>
           <button
-            onClick={() => setPlayer1Life(prev => prev - 1)}
-            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded"
+            {...p1MinusHold}
+            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded select-none touch-none"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -159,8 +187,8 @@ const TurnTracker = () => {
             <div className="text-lg font-bold text-blue-400 leading-none">{player1Life}</div>
           </div>
           <button
-            onClick={() => setPlayer1Life(prev => prev + 1)}
-            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded"
+            {...p1PlusHold}
+            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded select-none touch-none"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -184,8 +212,8 @@ const TurnTracker = () => {
           activePlayer === 2 ? "border-red-500 bg-red-500/10" : "border-border bg-card/50"
         )}>
           <button
-            onClick={() => setPlayer2Life(prev => prev - 1)}
-            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded"
+            {...p2MinusHold}
+            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded select-none touch-none"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -194,8 +222,8 @@ const TurnTracker = () => {
             <div className="text-lg font-bold text-red-400 leading-none">{player2Life}</div>
           </div>
           <button
-            onClick={() => setPlayer2Life(prev => prev + 1)}
-            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded"
+            {...p2PlusHold}
+            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded select-none touch-none"
           >
             <Plus className="h-4 w-4" />
           </button>
