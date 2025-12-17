@@ -1,26 +1,69 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface SubPhase {
+  name: string;
+  description: string;
+}
 
 interface Phase {
   name: string;
   shortName: string;
-  subPhases?: string[];
+  description: string;
+  subPhases?: SubPhase[];
 }
 
 const PHASES: Phase[] = [
-  { name: "Beginning Phase", shortName: "Beginning", subPhases: ["Untap", "Upkeep", "Draw"] },
-  { name: "First Main Phase", shortName: "Main 1" },
-  { name: "Combat Phase", shortName: "Combat", subPhases: ["Begin", "Attackers", "Blockers", "Damage", "End"] },
-  { name: "Second Main Phase", shortName: "Main 2" },
-  { name: "Ending Phase", shortName: "End", subPhases: ["End Step", "Cleanup"] },
+  {
+    name: "Beginning Phase",
+    shortName: "Beginning",
+    description: "Prepare for your turn",
+    subPhases: [
+      { name: "Untap", description: "Untap all your tapped permanents. No spells or abilities." },
+      { name: "Upkeep", description: "Triggered abilities that happen 'at the beginning of upkeep' go on the stack." },
+      { name: "Draw", description: "Draw a card. (Skip on first turn for the player who goes first.)" },
+    ],
+  },
+  {
+    name: "First Main Phase",
+    shortName: "Main 1",
+    description: "Play lands, cast creatures, sorceries, and other spells.",
+  },
+  {
+    name: "Combat Phase",
+    shortName: "Combat",
+    description: "Attack with your creatures",
+    subPhases: [
+      { name: "Begin", description: "Last chance to cast instants or activate abilities before attackers are declared." },
+      { name: "Attackers", description: "Declare which creatures attack and who/what they attack." },
+      { name: "Blockers", description: "Defending player declares which creatures block attackers." },
+      { name: "Damage", description: "Combat damage is dealt simultaneously. First strike damage is dealt first." },
+      { name: "End", description: "Last chance to cast spells before combat ends." },
+    ],
+  },
+  {
+    name: "Second Main Phase",
+    shortName: "Main 2",
+    description: "Play lands (if you haven't), cast more spells after combat.",
+  },
+  {
+    name: "Ending Phase",
+    shortName: "End",
+    description: "Wrap up your turn",
+    subPhases: [
+      { name: "End Step", description: "'At end of turn' abilities trigger. Last chance to act before cleanup." },
+      { name: "Cleanup", description: "Discard to hand size (7). Damage wears off. No spells unless triggered." },
+    ],
+  },
 ];
 
 const TurnTracker = () => {
   const [currentPhase, setCurrentPhase] = useState(0);
   const [currentSubPhase, setCurrentSubPhase] = useState(0);
   const [turnNumber, setTurnNumber] = useState(1);
+  const [activePlayer, setActivePlayer] = useState(1);
 
   const getCurrentPhaseData = () => PHASES[currentPhase];
 
@@ -33,6 +76,7 @@ const TurnTracker = () => {
       setCurrentSubPhase(0);
     } else {
       setTurnNumber((prev) => prev + 1);
+      setActivePlayer((prev) => (prev === 1 ? 2 : 1));
       setCurrentPhase(0);
       setCurrentSubPhase(0);
     }
@@ -52,11 +96,16 @@ const TurnTracker = () => {
     setCurrentPhase(0);
     setCurrentSubPhase(0);
     setTurnNumber(1);
+    setActivePlayer(1);
   };
 
   const goToPhase = (phaseIndex: number) => {
     setCurrentPhase(phaseIndex);
     setCurrentSubPhase(0);
+  };
+
+  const togglePlayer = () => {
+    setActivePlayer((prev) => (prev === 1 ? 2 : 1));
   };
 
   useEffect(() => {
@@ -76,31 +125,50 @@ const TurnTracker = () => {
   }, [nextStep, prevStep]);
 
   const phase = getCurrentPhaseData();
-  const currentStepName = phase.subPhases ? phase.subPhases[currentSubPhase] : phase.shortName;
+  const currentStepName = phase.subPhases ? phase.subPhases[currentSubPhase].name : phase.shortName;
+  const currentDescription = phase.subPhases ? phase.subPhases[currentSubPhase].description : phase.description;
 
   return (
     <div className="h-[100dvh] bg-background p-3 flex flex-col overflow-hidden">
-      {/* Header + Turn */}
-      <div className="flex items-center justify-between mb-3">
-        <h1 className="font-display text-lg text-foreground tracking-wide">MTG Turn Tracker</h1>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-xs uppercase">Turn</span>
-          <span className="font-display text-2xl text-primary text-glow">{turnNumber}</span>
+          <span className="text-muted-foreground text-xs">Turn</span>
+          <span className="font-display text-xl text-primary text-glow">{turnNumber}</span>
         </div>
+        <button
+          onClick={togglePlayer}
+          className={cn(
+            "flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors",
+            activePlayer === 1 ? "bg-blue-500/20 text-blue-400" : "bg-red-500/20 text-red-400"
+          )}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span className="font-display text-sm">P{activePlayer}</span>
+        </button>
       </div>
 
       {/* Current Step Display */}
-      <div className="card-frame rounded-lg p-4 mb-3 text-center">
-        <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">{phase.name}</p>
-        <p className="font-display text-2xl text-foreground animate-fade-in-up">{currentStepName}</p>
+      <div className="card-frame rounded-lg p-3 mb-2">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-muted-foreground text-[10px] uppercase tracking-wider">{phase.name}</p>
+          <span className={cn(
+            "text-[10px] px-1.5 py-0.5 rounded font-display",
+            activePlayer === 1 ? "bg-blue-500/20 text-blue-400" : "bg-red-500/20 text-red-400"
+          )}>
+            Player {activePlayer}'s Turn
+          </span>
+        </div>
+        <p className="font-display text-xl text-foreground">{currentStepName}</p>
+        <p className="text-muted-foreground text-xs mt-1 leading-relaxed">{currentDescription}</p>
       </div>
 
       {/* Phase List - Compact */}
-      <div className="flex-1 space-y-1.5 mb-3 overflow-hidden">
+      <div className="flex-1 space-y-1 mb-2 overflow-y-auto">
         {PHASES.map((p, index) => {
           const isActive = index === currentPhase;
           const isComplete = index < currentPhase;
-          
+
           return (
             <button
               key={p.name}
@@ -114,12 +182,14 @@ const TurnTracker = () => {
               )}
             >
               <div className="flex items-center justify-between">
-                <span className={cn(
-                  "font-display text-sm",
-                  isActive && "text-primary text-glow",
-                  isComplete && "text-muted-foreground",
-                  !isActive && !isComplete && "text-foreground/70"
-                )}>
+                <span
+                  className={cn(
+                    "font-display text-sm",
+                    isActive && "text-primary text-glow",
+                    isComplete && "text-muted-foreground",
+                    !isActive && !isComplete && "text-foreground/70"
+                  )}
+                >
                   {p.shortName}
                 </span>
                 {isActive && (
@@ -128,7 +198,7 @@ const TurnTracker = () => {
                   </span>
                 )}
               </div>
-              
+
               {p.subPhases && isActive && (
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   {p.subPhases.map((sub, idx) => (
@@ -141,7 +211,7 @@ const TurnTracker = () => {
                           : "bg-secondary/50 text-foreground/60"
                       )}
                     >
-                      {sub}
+                      {sub.name}
                     </span>
                   ))}
                 </div>
@@ -156,27 +226,17 @@ const TurnTracker = () => {
         <Button
           variant="mtg-outline"
           size="default"
-          className="flex-1 h-12"
+          className="flex-1 h-11"
           onClick={prevStep}
           disabled={currentPhase === 0 && currentSubPhase === 0}
         >
           <ChevronLeft className="w-5 h-5" />
         </Button>
-        <Button
-          variant="mtg"
-          size="default"
-          className="flex-[2] h-12 text-base"
-          onClick={nextStep}
-        >
+        <Button variant="mtg" size="default" className="flex-[2] h-11 text-base" onClick={nextStep}>
           Next
           <ChevronRight className="w-5 h-5" />
         </Button>
-        <Button
-          variant="mtg-ghost"
-          size="default"
-          className="h-12 px-3"
-          onClick={reset}
-        >
+        <Button variant="mtg-ghost" size="default" className="h-11 px-3" onClick={reset}>
           <RotateCcw className="w-4 h-4" />
         </Button>
       </div>
