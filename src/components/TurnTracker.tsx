@@ -207,7 +207,6 @@ const TurnTracker = () => {
           </span>
         </div>
         <p className="font-display text-xl text-foreground">{currentStepName}</p>
-        <p className="text-muted-foreground text-xs mt-1 leading-relaxed">{currentDescription}</p>
       </div>
 
       {/* Phase List - Compact */}
@@ -266,6 +265,14 @@ const TurnTracker = () => {
             </button>
           );
         })}
+      </div>
+
+      {/* Phase Description */}
+      <div className={cn(
+        "p-2 rounded-lg border text-xs mb-2",
+        activePlayer === 1 ? "border-blue-500/30 bg-blue-500/5" : "border-red-500/30 bg-red-500/5"
+      )}>
+        <p className="text-muted-foreground leading-relaxed">{currentDescription}</p>
       </div>
 
       {/* Navigation Buttons */}
