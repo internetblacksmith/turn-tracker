@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, RotateCcw, Minus, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Minus, Plus, SkipForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SubPhase {
@@ -110,6 +110,13 @@ const TurnTracker = () => {
 
   const togglePlayer = () => {
     setActivePlayer((prev) => (prev === 1 ? 2 : 1));
+  };
+
+  const passTurn = () => {
+    setTurnNumber((prev) => prev + 1);
+    setActivePlayer((prev) => (prev === 1 ? 2 : 1));
+    setCurrentPhase(0);
+    setCurrentSubPhase(0);
   };
 
   useEffect(() => {
@@ -289,6 +296,9 @@ const TurnTracker = () => {
         <Button variant="mtg" size="default" className="flex-[2] h-11 text-base" onClick={nextStep}>
           Next
           <ChevronRight className="w-5 h-5" />
+        </Button>
+        <Button variant="mtg-outline" size="default" className="h-11 px-3" onClick={passTurn} title="Pass Turn">
+          <SkipForward className="w-4 h-4" />
         </Button>
         <Button variant="mtg-ghost" size="default" className="h-11 px-3" onClick={reset}>
           <RotateCcw className="w-4 h-4" />
