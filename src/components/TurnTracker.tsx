@@ -1,38 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import PhaseCard from "./PhaseCard";
-import { ChevronLeft, ChevronRight, RotateCcw, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Phase {
   name: string;
+  shortName: string;
   subPhases?: string[];
 }
 
 const PHASES: Phase[] = [
-  {
-    name: "Beginning Phase",
-    subPhases: ["Untap", "Upkeep", "Draw"],
-  },
-  {
-    name: "First Main Phase",
-  },
-  {
-    name: "Combat Phase",
-    subPhases: [
-      "Beginning of Combat",
-      "Declare Attackers",
-      "Declare Blockers",
-      "Combat Damage",
-      "End of Combat",
-    ],
-  },
-  {
-    name: "Second Main Phase",
-  },
-  {
-    name: "Ending Phase",
-    subPhases: ["End Step", "Cleanup"],
-  },
+  { name: "Beginning Phase", shortName: "Beginning", subPhases: ["Untap", "Upkeep", "Draw"] },
+  { name: "First Main Phase", shortName: "Main 1" },
+  { name: "Combat Phase", shortName: "Combat", subPhases: ["Begin", "Attackers", "Blockers", "Damage", "End"] },
+  { name: "Second Main Phase", shortName: "Main 2" },
+  { name: "Ending Phase", shortName: "End", subPhases: ["End Step", "Cleanup"] },
 ];
 
 const TurnTracker = () => {
@@ -44,14 +26,12 @@ const TurnTracker = () => {
 
   const nextStep = useCallback(() => {
     const phase = getCurrentPhaseData();
-    
     if (phase.subPhases && currentSubPhase < phase.subPhases.length - 1) {
       setCurrentSubPhase((prev) => prev + 1);
     } else if (currentPhase < PHASES.length - 1) {
       setCurrentPhase((prev) => prev + 1);
       setCurrentSubPhase(0);
     } else {
-      // End of turn, start new turn
       setTurnNumber((prev) => prev + 1);
       setCurrentPhase(0);
       setCurrentSubPhase(0);
@@ -59,16 +39,12 @@ const TurnTracker = () => {
   }, [currentPhase, currentSubPhase]);
 
   const prevStep = useCallback(() => {
-    const phase = getCurrentPhaseData();
-    
     if (currentSubPhase > 0) {
       setCurrentSubPhase((prev) => prev - 1);
     } else if (currentPhase > 0) {
       const prevPhase = PHASES[currentPhase - 1];
       setCurrentPhase((prev) => prev - 1);
-      setCurrentSubPhase(
-        prevPhase.subPhases ? prevPhase.subPhases.length - 1 : 0
-      );
+      setCurrentSubPhase(prevPhase.subPhases ? prevPhase.subPhases.length - 1 : 0);
     }
   }, [currentPhase, currentSubPhase]);
 
@@ -83,7 +59,6 @@ const TurnTracker = () => {
     setCurrentSubPhase(0);
   };
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight" || e.key === " ") {
@@ -96,114 +71,114 @@ const TurnTracker = () => {
         reset();
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [nextStep, prevStep]);
 
   const phase = getCurrentPhaseData();
-  const currentStepName = phase.subPhases
-    ? phase.subPhases[currentSubPhase]
-    : phase.name;
+  const currentStepName = phase.subPhases ? phase.subPhases[currentSubPhase] : phase.shortName;
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <header className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Sparkles className="w-6 h-6 text-primary" />
-            <h1 className="font-display text-3xl md:text-4xl text-foreground tracking-wider">
-              Turn Tracker
-            </h1>
-            <Sparkles className="w-6 h-6 text-primary" />
-          </div>
-          <p className="text-muted-foreground font-body text-lg">
-            Magic: The Gathering
-          </p>
-        </header>
-
-        {/* Turn Counter */}
-        <div className="card-frame rounded-xl p-6 mb-6 text-center">
-          <p className="text-muted-foreground font-body uppercase tracking-widest text-sm mb-1">
-            Turn
-          </p>
-          <p className="font-display text-5xl text-primary text-glow">
-            {turnNumber}
-          </p>
+    <div className="h-[100dvh] bg-background p-3 flex flex-col overflow-hidden">
+      {/* Header + Turn */}
+      <div className="flex items-center justify-between mb-3">
+        <h1 className="font-display text-lg text-foreground tracking-wide">MTG Turn Tracker</h1>
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground text-xs uppercase">Turn</span>
+          <span className="font-display text-2xl text-primary text-glow">{turnNumber}</span>
         </div>
+      </div>
 
-        {/* Current Step Display */}
-        <div className="bg-secondary/30 rounded-xl p-6 mb-6 text-center border border-border/50">
-          <p className="text-muted-foreground font-body uppercase tracking-widest text-xs mb-2">
-            Current Step
-          </p>
-          <p className="font-display text-2xl md:text-3xl text-foreground animate-fade-in-up">
-            {currentStepName}
-          </p>
-          <p className="text-primary/80 font-body text-sm mt-2">
-            {phase.name}
-          </p>
-        </div>
+      {/* Current Step Display */}
+      <div className="card-frame rounded-lg p-4 mb-3 text-center">
+        <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">{phase.name}</p>
+        <p className="font-display text-2xl text-foreground animate-fade-in-up">{currentStepName}</p>
+      </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex gap-4 mb-8">
-          <Button
-            variant="mtg-outline"
-            size="xl"
-            className="flex-1"
-            onClick={prevStep}
-            disabled={currentPhase === 0 && currentSubPhase === 0}
-          >
-            <ChevronLeft className="w-5 h-5" />
-            Previous
-          </Button>
-          <Button
-            variant="mtg"
-            size="xl"
-            className="flex-1"
-            onClick={nextStep}
-          >
-            Next
-            <ChevronRight className="w-5 h-5" />
-          </Button>
-        </div>
-
-        {/* Phase List */}
-        <div className="space-y-3 mb-8">
-          {PHASES.map((phase, index) => (
-            <PhaseCard
-              key={phase.name}
-              name={phase.name}
-              subPhases={phase.subPhases}
-              isActive={index === currentPhase}
-              isComplete={index < currentPhase}
-              phaseIndex={index}
-              currentSubPhase={index === currentPhase ? currentSubPhase : undefined}
+      {/* Phase List - Compact */}
+      <div className="flex-1 space-y-1.5 mb-3 overflow-hidden">
+        {PHASES.map((p, index) => {
+          const isActive = index === currentPhase;
+          const isComplete = index < currentPhase;
+          
+          return (
+            <button
+              key={p.name}
               onClick={() => goToPhase(index)}
-            />
-          ))}
-        </div>
+              className={cn(
+                "w-full text-left p-2 rounded-lg transition-all duration-200 border",
+                "active:scale-[0.98]",
+                isActive && "card-frame glow-active border-primary/50",
+                isComplete && "bg-phase-complete/20 border-phase-complete/30",
+                !isActive && !isComplete && "bg-secondary/20 border-border/30"
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span className={cn(
+                  "font-display text-sm",
+                  isActive && "text-primary text-glow",
+                  isComplete && "text-muted-foreground",
+                  !isActive && !isComplete && "text-foreground/70"
+                )}>
+                  {p.shortName}
+                </span>
+                {isActive && (
+                  <span className="text-[10px] font-display text-primary bg-primary/20 px-1.5 py-0.5 rounded">
+                    NOW
+                  </span>
+                )}
+              </div>
+              
+              {p.subPhases && isActive && (
+                <div className="flex flex-wrap gap-1 mt-1.5">
+                  {p.subPhases.map((sub, idx) => (
+                    <span
+                      key={idx}
+                      className={cn(
+                        "text-[10px] px-1.5 py-0.5 rounded",
+                        currentSubPhase === idx
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-secondary/50 text-foreground/60"
+                      )}
+                    >
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
-        {/* Reset Button */}
+      {/* Navigation Buttons */}
+      <div className="flex gap-2">
+        <Button
+          variant="mtg-outline"
+          size="default"
+          className="flex-1 h-12"
+          onClick={prevStep}
+          disabled={currentPhase === 0 && currentSubPhase === 0}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </Button>
+        <Button
+          variant="mtg"
+          size="default"
+          className="flex-[2] h-12 text-base"
+          onClick={nextStep}
+        >
+          Next
+          <ChevronRight className="w-5 h-5" />
+        </Button>
         <Button
           variant="mtg-ghost"
-          size="lg"
-          className="w-full"
+          size="default"
+          className="h-12 px-3"
           onClick={reset}
         >
           <RotateCcw className="w-4 h-4" />
-          Reset Turn (R)
         </Button>
-
-        {/* Keyboard Hints */}
-        <div className="mt-6 text-center">
-          <p className="text-muted-foreground text-sm font-body">
-            Use <kbd className="px-2 py-1 bg-secondary rounded text-xs mx-1">←</kbd>
-            <kbd className="px-2 py-1 bg-secondary rounded text-xs mx-1">→</kbd>
-            or <kbd className="px-2 py-1 bg-secondary rounded text-xs mx-1">Space</kbd> to navigate
-          </p>
-        </div>
       </div>
     </div>
   );
