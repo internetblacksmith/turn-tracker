@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, RotateCcw, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SubPhase {
@@ -64,6 +64,8 @@ const TurnTracker = () => {
   const [currentSubPhase, setCurrentSubPhase] = useState(0);
   const [turnNumber, setTurnNumber] = useState(1);
   const [activePlayer, setActivePlayer] = useState(1);
+  const [player1Life, setPlayer1Life] = useState(20);
+  const [player2Life, setPlayer2Life] = useState(20);
 
   const getCurrentPhaseData = () => PHASES[currentPhase];
 
@@ -97,6 +99,8 @@ const TurnTracker = () => {
     setCurrentSubPhase(0);
     setTurnNumber(1);
     setActivePlayer(1);
+    setPlayer1Life(20);
+    setPlayer2Life(20);
   };
 
   const goToPhase = (phaseIndex: number) => {
@@ -129,23 +133,66 @@ const TurnTracker = () => {
   const currentDescription = phase.subPhases ? phase.subPhases[currentSubPhase].description : phase.description;
 
   return (
-    <div className="h-[100dvh] bg-background p-3 flex flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-xs">Turn</span>
-          <span className="font-display text-xl text-primary text-glow">{turnNumber}</span>
+    <div className="h-[100dvh] bg-background p-2 flex flex-col overflow-hidden">
+      {/* Life Counter Header */}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        {/* Player 1 Life */}
+        <div className={cn(
+          "flex items-center gap-1 px-2 py-1 rounded-lg border",
+          activePlayer === 1 ? "border-blue-500 bg-blue-500/10" : "border-border bg-card/50"
+        )}>
+          <button
+            onClick={() => setPlayer1Life(prev => prev - 1)}
+            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <div className="text-center min-w-[2.5rem]">
+            <div className="text-[10px] text-blue-400 font-medium">P1</div>
+            <div className="text-lg font-bold text-blue-400 leading-none">{player1Life}</div>
+          </div>
+          <button
+            onClick={() => setPlayer1Life(prev => prev + 1)}
+            className="h-7 w-7 flex items-center justify-center text-blue-400 hover:bg-blue-500/20 rounded"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
+
+        {/* Turn Counter */}
         <button
           onClick={togglePlayer}
-          className={cn(
-            "flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors",
-            activePlayer === 1 ? "bg-blue-500/20 text-blue-400" : "bg-red-500/20 text-red-400"
-          )}
+          className="text-center"
         >
-          <Users className="w-3.5 h-3.5" />
-          <span className="font-display text-sm">P{activePlayer}</span>
+          <span className="text-[10px] text-muted-foreground">Turn</span>
+          <div className={cn(
+            "text-xl font-bold leading-none",
+            activePlayer === 1 ? "text-blue-400" : "text-red-400"
+          )}>{turnNumber}</div>
         </button>
+
+        {/* Player 2 Life */}
+        <div className={cn(
+          "flex items-center gap-1 px-2 py-1 rounded-lg border",
+          activePlayer === 2 ? "border-red-500 bg-red-500/10" : "border-border bg-card/50"
+        )}>
+          <button
+            onClick={() => setPlayer2Life(prev => prev - 1)}
+            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <div className="text-center min-w-[2.5rem]">
+            <div className="text-[10px] text-red-400 font-medium">P2</div>
+            <div className="text-lg font-bold text-red-400 leading-none">{player2Life}</div>
+          </div>
+          <button
+            onClick={() => setPlayer2Life(prev => prev + 1)}
+            className="h-7 w-7 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {/* Current Step Display */}
