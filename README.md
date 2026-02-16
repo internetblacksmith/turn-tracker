@@ -1,73 +1,57 @@
-# Welcome to your Lovable project
+# MTG Turn Tracker
 
-## Project info
+A Magic: The Gathering turn tracker web application built with React, TypeScript, and Tailwind CSS.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Quick Start
 
-## How can I edit this code?
+**Requirements:** Node.js & npm
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+App runs at `http://localhost:8080`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Deploy to GitHub Pages
 
-**Use GitHub Codespaces**
+```bash
+npm run build
+git push origin main
+# Enable GitHub Pages in repo settings (main branch, root folder)
+# Visit: https://YOUR_USERNAME.github.io/turn-tracker
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Features
 
-## What technologies are used for this project?
+- 📱 Responsive design (mobile, tablet, desktop)
+- 🔄 MTG turn/phase tracking (5 phases + sub-phases)
+- ❤️ 2-player life totals with +/- buttons
+- 💾 Game state persistence (localStorage)
+- ⌨️ Keyboard shortcuts (arrows, space, R to reset)
+- 🌙 Dark mode support
+- ✅ Full TypeScript type safety
+- 🧪 Zod schema validation
 
-This project is built with:
+## Available Commands
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- `npm run dev` - Start dev server
+- `npm run build` - Production build
+- `npm run lint` - Check code quality
+- `npm run preview` - Preview build locally
 
-## How can I deploy this project?
+## Stack
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+React 18 • TypeScript • Vite • Tailwind CSS • shadcn/ui • Zod
 
-## Can I connect a custom domain to my Lovable project?
+## Documentation
 
-Yes, you can!
+See `docs/` folder for:
+- **MULTIPLAYER_ROADMAP.md** - Multiplayer strategy & options
+- **LOCAL_MULTIPLAYER_GUIDE.md** - How to add 2-8 player support
+- **MULTIPLAYER_ARCHITECTURE.md** - Technical deep dive
+- **GITHUB_PAGES_DEPLOYMENT.md** - Detailed deployment guide
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Other docs:
+- **CODE_REVIEW.md** - Architecture & code quality analysis
+- **IMPROVEMENTS.md** - Recent improvements made
